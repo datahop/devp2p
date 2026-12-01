@@ -972,8 +972,8 @@ queries. A search sends one query at a time, so that each sample can steer the n
 `SearchMaxJump` is 4. With `SearchYieldFloor` at 8, a non-zero yield moves the search by at
 most `ceil(log2(8)) = 3` buckets, so the limit applies only to an empty yield. `AuxENRLimit` is
 8: in the 30,000-node table-shape [simulation][sim-shape] with a yield floor of 4, 16 auxiliary ENRs per
-response made no measurable difference. Go-ethereum accepts up to 8 auxiliary ENRs per
-registration reply, equal to `AuxENRLimit`, and 16 per lookup reply.
+response made no measurable difference. A discoverer keeps at most `AuxENRLimit` auxiliary
+ENRs from a lookup reply.
 
 `SearchPassGap` is 2 s, the shortest spacing of passes. `SearchMixWait` bounds how long a
 result can wait when too few registrars have answered. Go-ethereum's result filter holds 50,000
@@ -1006,9 +1006,11 @@ holds an advertisement for a whole lifetime, while a place in a search bucket co
 and an ENR up to 300. Four ENRs take 1,200 bytes, which leaves 80 for a header and
 authentication tag of at least 87 bytes.
 
-`RegRespLimit` is 8 and `QueryRespLimit` is 16. `total` includes the REGCONFIRMATION, so
-`RegRespLimit` leaves seven NODES packets, and in a TOPICQUERY the NODES and TOPICNODES packets
-share the 16. The caps keep a registrar from holding a request open by announcing a large
+`RegRespLimit` is 8 and `QueryRespLimit` is 24. `total` includes the REGCONFIRMATION, so
+`RegRespLimit` leaves seven NODES packets. In a TOPICQUERY the NODES and TOPICNODES packets share
+`QueryRespLimit`, which is `F_return + AuxENRLimit`: the most packets an honest reply needs when
+each packet carries one ENR.
+The caps keep a registrar from holding a request open by announcing a large
 `total` or by continuing to send packets. `MaxTopicDistances` is 256 because a request has one entry per log-distance.
 `MaxTopicNodes` is 16, the FINDNODE result limit and `F_return`.
 

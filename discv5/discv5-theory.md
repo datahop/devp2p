@@ -419,7 +419,8 @@ The registrar SHOULD use the list as a hint, and SHOULD return at most one ENR p
 `d`, for a TopDisc-capable node `n` with `logdistance(s, n) = d`.
 
 A registrar serves at most the first `AuxENRLimit = 8` listed distances, whether or not each yields
-an ENR, so it returns at most 8 auxiliary ENRs. It draws them from its ordinary node table, keeping
+an ENR, and MUST NOT return more than `AuxENRLimit` auxiliary ENRs for one request.
+It draws them from its ordinary node table, keeping
 TopDisc-capable nodes that pass the relay rule below, skips ENRs that fail local validation or
 usability checks, and picks one at random per distance. A distance with no eligible ENR yields
 none. An entry that is `0` or above `256` is ignored, a repeated entry yields at most one ENR, and
@@ -777,10 +778,17 @@ extend that time.
 - The **failed set** holds registrars whose query failed. They are not inserted into the search
   table, from any source, until they leave the set.
 
-A query fails when the registrar is unreachable, times out, or its response ends in an error before
-any record (advertisement or auxiliary ENR) that passes validation has arrived. A failed registrar
-is removed from the search table. A response that ends in an error after some records have arrived
-is a partial response; the registrar counts as having answered.
+A query has one of three outcomes:
+
+- It is **complete** when all packets of the announced `total` have arrived, whatever they hold,
+  even when they hold no record. An announced `total` above `QueryRespLimit` never completes (see
+  [Response Splitting](#response-splitting)). The registrar counts as having answered.
+- It is **partial** when it ends early after at least one record (advertisement or auxiliary ENR)
+  that passes validation has arrived. A query ends early on a timeout, on an error, or when
+  `QueryRespLimit` packets have arrived before the announced `total`. The registrar counts as
+  having answered.
+- It **fails** when the registrar is unreachable, or when the query ends early before any record
+  that passes validation has arrived. A failed registrar is removed from the search table.
 
 A registrar in the asked set that is offered to the search table again, from the node table or as
 an auxiliary ENR, becomes a spare. When no search bucket holds an unqueried candidate, the pass MAY
@@ -797,8 +805,7 @@ dropped when the discoverer selects its next target, which can leave no candidat
 
 #### Advertisement Yield
 
-A reply is complete when the requester has received `total` packets, capped as in
-[Response Splitting](#response-splitting), without an error. Each complete reply records one
+Each complete reply, as defined in [Registrar Selection](#registrar-selection), records one
 advertisement-yield sample for the responding registrar's bucket: the number of advertisement
 records in the [TOPICNODES] responses after per-record validation, the `F_return` size limit and
 de-duplication by node ID within the response, and before the `td` capability check and the result
@@ -942,7 +949,8 @@ An ENR learned through lookup is eligible for insertion into the search table on
 The per-bucket `/24` limit holds within one pass. A registrar that answered keeps its prefix slot for the rest of the pass; a registrar whose query
 failed releases it.
 
-A discoverer MAY cap the auxiliary ENRs it accepts per lookup request. From a single reply, at most one candidate is admitted into any given search
+A discoverer keeps at most `AuxENRLimit` auxiliary ENRs from one lookup reply (see
+[Response Splitting](#response-splitting)). From a single reply, at most one candidate is admitted into any given search
 bucket.
 
 ## Parameters
@@ -984,13 +992,18 @@ the same `total` in every response to a request. The requester uses the `total` 
 response it receives and ignores the others. It stops waiting once it has received that many
 responses, after any cap below; for a [REGTOPIC] it also needs the [REGCONFIRMATION].
 
-A requester MAY cap the number of responses it waits for. An advertiser caps the announced `total`
+An advertiser caps the announced `total`
 of a [REGTOPIC] at `RegRespLimit = 8` but keeps waiting for the [REGCONFIRMATION] until it arrives,
 the request fails or times out, or `RegRespLimit` packets of any type have arrived for the request,
-which fails the attempt if none was the [REGCONFIRMATION]. A discoverer waits for at most
-`QueryRespLimit = 16` packets of any type for a [TOPICQUERY], even if `total` is higher, treats what
-arrived as a partial response if the capped `total` was not reached, and keeps at most `F_return`
-advertisements and as many auxiliary ENRs as its cap allows. A registrar sends at most `ENRsPerPacket = 3`
+which fails the attempt if none was the [REGCONFIRMATION].
+
+A discoverer waits for at most the smaller of `total` and `QueryRespLimit = 24` packets of any
+type for a [TOPICQUERY].
+`QueryRespLimit` is `F_return + AuxENRLimit`, the most packets an honest reply needs when each packet
+carries one ENR. Reaching `QueryRespLimit` before the announced `total` ends the reply early (see
+[Registrar Selection](#registrar-selection)). The discoverer keeps at most `F_return` advertisements
+and at most `AuxENRLimit` auxiliary ENRs, and ignores further records without failing the reply.
+A registrar sends at most `ENRsPerPacket = 3`
 ENRs per [NODES] or [TOPICNODES] response. A registrar SHOULD send the [REGCONFIRMATION] first and
 SHOULD NOT announce a `total` above `RegRespLimit`.
 
