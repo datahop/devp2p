@@ -287,9 +287,11 @@ ENRs (see NODES). It sends no NODES responses when it rejects the request or ans
 presented before its window.
 
 The registrar MUST reject the request if `ENR` is not a valid node record, if its node ID
-is not the sender's, if it holds no IP address of the packet's address family, if that IP
-address differs from the packet's source IP address, or if it holds an IP address of the
-other family that is unspecified, a special-purpose address or a [LAN address]. Only IP addresses are compared: the UDP port is ignored. An `ENR` that does not decode as a record makes
+is not the sender's, if it has no entry for the packet's address family (`ip` for IPv4, `ip6`
+for IPv6), if that entry's address differs from the packet's source IP address, or if its
+entry for the other family holds an address that is unspecified, a special-purpose address or
+a [LAN address]. An IPv4-mapped address, in `ip6` or as the packet's source, is compared and
+classified as the IPv4 address it contains. Only IP addresses are compared: the UDP port is ignored. An `ENR` that does not decode as a record makes
 the message undecodable and it is not answered; a decoded `ENR` that fails signature
 verification is rejected.
 
