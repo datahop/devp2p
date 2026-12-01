@@ -691,11 +691,11 @@ A registrar that the ordinary node table drops is removed from the registration 
 advertised service, unless a request to it is in flight, and its slot is filled from the standby
 candidates. It is not added to the failed set.
 
-While it registers for `s`, the advertiser SHOULD offer the TopDisc-capable nodes of its ordinary
-node table to the registration table again every `RegRefillInterval`, so that registrars that left
-the registration table, such as those whose advertisement expired, return as candidates. The
-offered nodes are checked as any other candidate, so a bucket that already holds `RegStandbyLimit`
-standby candidates gains none; the advertiser MAY skip the refill when no bucket has space.
+While it registers for `s`, the advertiser SHOULD check every `RegRefillInterval` whether a bucket
+of its registration table has space and, if one has, offer the TopDisc-capable nodes of its
+ordinary node table to the registration table again, so that registrars that left the registration
+table, such as those whose advertisement expired, return as candidates. The offered nodes are
+checked as any other candidate.
 
 The advertiser schedules its requests as follows:
 
@@ -971,7 +971,7 @@ The TopDisc algorithms use the following parameters:
 | `K_register`          | Target number of waiting or registered registrars per registration bucket        | `10`                    | [Values][r-values]            |
 | `RegTableDepth`       | Number of registration-table buckets                                             | `18`                    | [Values][r-values]            |
 | `RegAttemptBudget`    | Largest single or total quoted waiting time before an attempt is abandoned    | `1.5 * E`               | [Scheduling][r-schedule]      |
-| `RegRefillInterval`   | Interval between registration-table refills from the node table               | `60 sec`                | [Scheduling][r-schedule]      |
+| `RegRefillInterval`   | Interval between bucket-space checks that refill the registration table       | `60 sec`                | [Scheduling][r-schedule]      |
 | `SearchTableDepth`    | Number of search-table buckets                                                | `18`                    | [Values][r-values]            |
 | `SearchSubnetLimit`   | Distinct registrars queried per `/24` in a lookup, each counted for `E`       | `10`                    | [Values][r-values]            |
 | `SearchYieldFloor`    | Yield threshold for staying at the responding bucket instead of moving closer | `8`                     | [Adaptive search][r-adaptive] |

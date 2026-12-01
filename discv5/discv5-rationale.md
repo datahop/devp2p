@@ -767,15 +767,6 @@ a failed registrar again at once.
 Renewal takes the next standby candidate rather than the same registrar, which spreads an
 advertiser's advertisements over more registrars across successive lifetimes.
 
-A registration table seeded from the node table only when it is empty never offers again the
-registrars it loses while it still holds others. As their advertisements expire, the buckets
-drain to the remaining candidates, and an advertiser can stay on a few live advertisements for a
-whole advertisement lifetime. Offering the node table again every `RegRefillInterval` returns
-those registrars as candidates. In a 60-node devnet, the longest stretch any advertiser spent on
-2 or fewer live advertisements was 979 s without the refill and 99 s with a 60 s refill.
-`RegRefillInterval` is a chosen value, not a tuned one; its cost is one read of the node table
-per interval for each advertised service.
-
 ## Why Recompute Waiting Times?
 
 The state of the ad cache may change while an advertiser is waiting. Advertisements may
