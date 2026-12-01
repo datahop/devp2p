@@ -226,9 +226,9 @@ SHOULD return at most one ENR of a node `n` that meets all of these conditions:
 
 When several nodes qualify for a distance, the recipient picks one at random. A distance
 with no such node contributes no ENR. An entry that is `0` or above `256` is ignored, a
-repeated entry yields at most one ENR, and an empty list requests no auxiliary ENRs. A
-recipient that caps the number of auxiliary ENRs serves the earliest listed distances first;
-it serves the first 8 distances, so it returns at most 8 ENRs. Unlike FINDNODE,
+repeated entry yields at most one ENR, and an empty list requests no auxiliary ENRs. The
+recipient MUST NOT return more than `AuxENRLimit = 8` auxiliary ENRs for one request; it
+serves the earliest listed distances first, at most the first 8. Unlike FINDNODE,
 the recipient need not have verified that the node is alive. See the [theory section on
 auxiliary ENRs].
 
@@ -381,8 +381,10 @@ TOPICNODES messages may be sent for a single TOPICQUERY.
 The `total` field announces the total number of responses (TOPICNODES messages plus any
 NODES messages carrying auxiliary ENRs) the recipient will send for this request. As for
 REGTOPIC, responses may arrive in any order and the first `total` received applies.
-Implementations may place a limit on the allowed maximum for `total`; if exceeded,
-additional responses may be ignored. Implementations may also limit list lengths and the
+The requester waits for at most `QueryRespLimit` responses. A reply that reaches this limit
+before the announced `total` ends early, and the [theory section on registrar selection]
+specifies when such a reply still counts as an answer.
+Implementations may also limit list lengths and the
 number of ENRs per response; see the [theory section on response limits] for the limits.
 
 The recipient MUST NOT return expired advertisements from its ad cache and MUST NOT return
@@ -405,6 +407,7 @@ found at [discv5 wire test vectors].
 [theory section on the waiting-time function]: ./discv5-theory.md#waiting-time-function
 [theory section on lookup responses]: ./discv5-theory.md#lookup-responses
 [theory section on the lookup procedure]: ./discv5-theory.md#lookup-procedure
+[theory section on registrar selection]: ./discv5-theory.md#registrar-selection
 [theory section on auxiliary ENRs]: ./discv5-theory.md#auxiliary-enr-selection
 [theory section on service tables]: ./discv5-theory.md#service-tables
 [relay rule]: ./discv5-theory.md#auxiliary-enr-selection
