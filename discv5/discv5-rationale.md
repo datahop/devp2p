@@ -895,7 +895,7 @@ renewal traffic. In a 25,000-node [testbed run][tb-dead] with continuous churn, 
 search results pointed at nodes that had been down longer than `E`.
 
 The value is not an optimum: 30 minutes also stays under 1 % across all nodes, at about half the
-renewal traffic. [DISC-NG] uses the same 15 minutes, chosen with the devp2p developers.
+renewal traffic. [DISC-NG] uses the same 15 minutes.
 
 ### Ad Cache and Waiting Times
 
@@ -948,10 +948,10 @@ registrar from 44,314 to 25,652. It raised t90 for services with fewer than 10 a
 state of one bucket to 30 registrars.
 
 Some values are local to one node and do not affect other nodes, so the specification leaves
-them to the implementation. Go-ethereum sends registrations through 4 concurrent senders per
-service, so that a ticket retry rarely waits for a timeout to a dead registrar to finish. It
-re-reads its node table at most every 2 s when its registration table is empty, which keeps
-the registration loop from spinning when the table is nearly empty. `OverloadedTTL` is `E` because the registrar's cache has then turned over.
+them to the implementation. The number of concurrent senders per service is local; it only has to
+be large enough that a ticket retry rarely waits for a timeout to a dead registrar to finish. The rate
+at which an advertiser re-reads its node table when its registration table is empty only has to
+keep the registration loop from spinning when the table is nearly empty. `OverloadedTTL` is `E` because the registrar's cache has then turned over.
 `RegAttemptBudget` is `1.5 * E`: the extra half lifetime keeps a quote close to `E` from ending
 the attempt.
 
@@ -963,7 +963,7 @@ at once. Results are not sensitive to the shape of this table: in a 30,000-node
 [simulation][sim-shape] with
 a yield floor of 4, 32 nodes per bucket instead of 16 and 14 buckets instead of 10 changed
 discovery time, total queries and the load on the busiest registrar by about 2 % or less. Eight
-has not been compared with larger values at the current parameters.
+has not been compared with larger values with these parameter values.
 
 `SearchYieldWindow` is 4 and `SearchMinSamples` is 2. A single response, which may come from a
 hostile registrar, cannot move the search, and four samples keep it reacting within a few
@@ -976,10 +976,9 @@ response made no measurable difference. A discoverer keeps at most `AuxENRLimit`
 ENRs from a lookup reply.
 
 `SearchPassGap` is 2 s, the shortest spacing of passes. `SearchMixWait` bounds how long a
-result can wait when too few registrars have answered. Go-ethereum's result filter holds 50,000
-entries; a search that fills it forgets its oldest entries and may receive those advertisers
-again. Go-ethereum stops querying while 16 results, one full response of `F_return`, wait
-unread.
+result can wait when too few registrars have answered. The capacity of the result filter is
+local; a search that fills it forgets its oldest entries and may receive those advertisers
+again. The number of unread results at which a discoverer stops querying is also local.
 
 ### Search IP Limits
 
@@ -1156,8 +1155,8 @@ raised t90 from 348 s to 1,006 s and lowered recall from 100 % to 97.9 %.
 [sim-aux]: https://github.com/datahop/topdisc-sim/blob/main/docs/adaptive-search-parameters.md#34-aux-radius
 [sim-backoff]: https://github.com/datahop/topdisc-sim/blob/main/docs/adaptive-search-parameters.md#35-pass-back-off
 [sim-mixer]: https://github.com/datahop/topdisc-sim/blob/main/docs/adaptive-search-parameters.md#37-result-mixer
-[sim-eclipse]: https://github.com/datahop/topdisc-sim/blob/main/docs/security.md#one-topic-eclipse-rate-against-the-sybil-population
-[sim-cap]: https://github.com/datahop/topdisc-sim/blob/main/docs/security.md#what-the-reply-cap-costs
+[sim-eclipse]: https://github.com/datahop/topdisc-sim/blob/main/docs/security.md#one-topic-eclipse-rate-against-the-sybil-population-pre-mixer
+[sim-cap]: https://github.com/datahop/topdisc-sim/blob/main/docs/security.md#what-the-reply-cap-costs-pre-mixer
 [tb-churn]: https://github.com/datahop/topdisc-testbed/blob/main/docs/churn-analysis.md#8-what-topdisc-takes-from-it
 [tb-dead]: https://github.com/datahop/topdisc-testbed/blob/main/docs/final-report/README.md#dead-nodes-in-search-results
 [sim-capacity]: https://github.com/datahop/topdisc-sim/blob/main/docs/capacity.md#results

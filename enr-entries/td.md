@@ -38,7 +38,7 @@ accepting peers that publish any of them.
 
 ### Initial version (2026)
 
-The initial version of the "td" entry is proposed in this document, alongside
+The initial version of the "td" entry is defined in this document, alongside
 the TopDisc specification.
 
 [TopDisc]: ../discv5/discv5-theory.md#topic-based-service-discovery
