@@ -385,10 +385,16 @@ The tables differ in what a bucket holds:
 | Distances requested    | every bucket with space ([Advertisement Placement](#advertisement-placement)) | buckets with space around the active bucket ([Updating the Search Table During Lookup](#updating-the-search-table-during-lookup)) |
 
 The `/24` limit applies to the node's **endpoint address**, with the same prefix length for both
-families. The endpoint address is the more global of the IPv4 and IPv6 addresses in its ENR, in the
-order unspecified, loopback, link-local, private, any other address, or the IPv4 address if both are
+families. The endpoint address is the more global of the `ip` and `ip6` addresses in its ENR, in the
+order unspecified, loopback, link-local, private, any other address, or the `ip` address if both are
 equally global. Multicast addresses are ignored. [LAN addresses](#ip-similarity-tree) are exempt from
 the limit.
+
+An **IPv4-mapped** IPv6 address (`::ffff:a.b.c.d`) is treated as the IPv4 address it contains
+wherever TopDisc classifies, compares, groups or scores an address: the endpoint address and its
+`/24` limit, the relay rule, admission control, LAN classification and the IP similarity tree.
+Otherwise all mapped addresses would share one `/24` prefix, and a node could move its IPv4 address
+out of the limits and scores applied to its IPv4 neighbours.
 
 ### Bootstrapping from Ordinary Node Discovery
 
@@ -495,14 +501,15 @@ Admission is based on a **waiting-time mechanism**. If an advertisement is not a
 immediately, the registrar returns a ticket and a waiting time.
 
 Before computing a waiting time, the registrar checks the advertised ENR. It MUST reject the
-request if the ENR is invalid, if its node ID is not the sender's, if it holds no IP address of the
-packet's address family, if that IP address differs from the packet's source IP address, or if it
-holds an IP address of the other family that is unspecified, a special-purpose address or a
-[LAN address](#ip-similarity-tree) (see [REGTOPIC]). The ENR key (`ip` or
-`ip6`) decides an address's family for these checks; the mapping of IPv4-mapped addresses applies
-only to these checks and to comparison with the source address. Only IP addresses are compared:
-the UDP port is ignored. A rejection is answered with a [REGCONFIRMATION] carrying no ticket, a
-waiting time of `0`, and no auxiliary ENRs.
+request if the ENR is invalid, if its node ID is not the sender's, if it has no entry for the
+packet's address family (`ip` for IPv4, `ip6` for IPv6), if that entry's address differs from the
+packet's source IP address, or if its entry for the other family holds an address that is
+unspecified, a special-purpose address or a [LAN address](#ip-similarity-tree) (see [REGTOPIC]).
+The ENR key decides which entry is checked: an `ip6` entry holding an
+[IPv4-mapped](#service-tables) address is the IPv6 entry, and its address is compared and
+classified as the IPv4 address it contains. Only IP addresses are compared: the UDP port is
+ignored. A rejection is answered with a [REGCONFIRMATION] carrying no ticket, a waiting time of
+`0`, and no auxiliary ENRs.
 
 If the effective remaining waiting time is at most `W_min = 1 sec`, the advertisement is admitted.
 Otherwise the registrar returns a ticket and the remaining waiting time. A registrar SHOULD NOT
@@ -629,12 +636,12 @@ The score is the fraction of the `D` prefixes that contribute a point, or `0` if
 
     score(x) = number of points / D
 
-If an advertisement contains addresses from both families, `score(ad.IP)` is the larger of the two
-scores.
+If an advertisement contains two addresses, `score(ad.IP)` is the larger of the two scores.
+An [IPv4-mapped](#service-tables) address is inserted and scored in the IPv4 tree. An
+advertisement whose `ip6` entry maps its `ip` address has that address inserted and scored once.
 
 Public IP addresses are not required to use TopDisc. A **LAN address** (a loopback, private or
-link-local address) always has a score of `0`. An IPv4-mapped IPv6 address is treated as the IPv4
-address it contains.
+link-local address) always has a score of `0`.
 
 ### Waiting-Time Lower Bound
 
