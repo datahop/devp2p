@@ -200,6 +200,7 @@ TOPICNODES, empty:
     # topicnodes.ENRs = []
 
     0ac7840000000301c0
+
 ## Cryptographic Primitives
 
 This section provides test vectors for the currently supported "v4" identity scheme.
