@@ -767,6 +767,15 @@ a failed registrar again at once.
 Renewal takes the next standby candidate rather than the same registrar, which spreads an
 advertiser's advertisements over more registrars across successive lifetimes.
 
+A registration table seeded from the node table only when it is empty never offers again the
+registrars it loses while it still holds others. As their advertisements expire, the buckets
+drain to the remaining candidates, and an advertiser can stay on a few live advertisements for a
+whole advertisement lifetime. Offering the node table again every `RegRefillInterval` returns
+those registrars as candidates. In a 60-node devnet, the longest stretch any advertiser spent on
+2 or fewer live advertisements was 979 s without the refill and 99 s with a 60 s refill.
+`RegRefillInterval` is a chosen value, not a tuned one; its cost is one read of the node table
+per interval for each advertised service.
+
 ## Why Recompute Waiting Times?
 
 The state of the ad cache may change while an advertiser is waiting. Advertisements may
@@ -950,8 +959,8 @@ state of one bucket to 30 registrars.
 Some values are local to one node and do not affect other nodes, so the specification leaves
 them to the implementation. Go-ethereum sends registrations through 4 concurrent senders per
 service, so that a ticket retry rarely waits for a timeout to a dead registrar to finish. It
-re-reads its node table at most every 2 s when it has no candidates, which keeps the
-registration loop from spinning when the table is nearly empty. `OverloadedTTL` is `E` because the registrar's cache has then turned over.
+re-reads its node table at most every 2 s when its registration table is empty, which keeps
+the registration loop from spinning when the table is nearly empty. `OverloadedTTL` is `E` because the registrar's cache has then turned over.
 `RegAttemptBudget` is `1.5 * E`: the extra half lifetime keeps a quote close to `E` from ending
 the attempt.
 

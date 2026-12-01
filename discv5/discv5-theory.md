@@ -691,6 +691,12 @@ A registrar that the ordinary node table drops is removed from the registration 
 advertised service, unless a request to it is in flight, and its slot is filled from the standby
 candidates. It is not added to the failed set.
 
+While it registers for `s`, the advertiser SHOULD offer the TopDisc-capable nodes of its ordinary
+node table to the registration table again every `RegRefillInterval`, so that registrars that left
+the registration table, such as those whose advertisement expired, return as candidates. The
+offered nodes are checked as any other candidate, so a bucket that already holds `RegStandbyLimit`
+standby candidates gains none; the advertiser MAY skip the refill when no bucket has space.
+
 The advertiser schedules its requests as follows:
 
 - A ticket retry SHOULD NOT wait for a request to another registrar to finish.
@@ -698,8 +704,8 @@ The advertiser schedules its requests as follows:
   bucket, starting with the farthest bucket.
 - Within a bucket, a due ticket retry goes before a first contact; otherwise the attempt due first
   goes first.
-- When it has no usable candidates, the advertiser re-reads its ordinary node table at a bounded
-  rate.
+- When its registration table for `s` is empty, the advertiser re-reads its ordinary node table at
+  a bounded rate.
 
 ### Registration Procedure
 
@@ -741,9 +747,10 @@ A registrar does not refresh the expiry of an advertisement it already holds (se
 [Ad Cache](#ad-cache)), so an advertiser keeps its registration state until the advertisement
 expires and does not re-register there before that. Renewal is a new registration after expiry, not
 tied to the registrar that held the advertisement. When an advertisement expires, the registrar leaves the bucket and the
-free slot goes to a standby candidate. The previous registrar becomes a candidate again only when
-offered again, from the node table or as an auxiliary ENR. Until the new registration is admitted,
-the bucket holds one advertisement fewer than `K_register`.
+free slot goes to a standby candidate. The previous registrar becomes a candidate again when it is
+offered again, by the periodic refill from the node table (see
+[Advertisement Placement](#advertisement-placement)) or as an auxiliary ENR. Until the new
+registration is admitted, the bucket holds one advertisement fewer than `K_register`.
 
 ## Discoverer Behaviour
 
@@ -964,6 +971,7 @@ The TopDisc algorithms use the following parameters:
 | `K_register`          | Target number of waiting or registered registrars per registration bucket        | `10`                    | [Values][r-values]            |
 | `RegTableDepth`       | Number of registration-table buckets                                             | `18`                    | [Values][r-values]            |
 | `RegAttemptBudget`    | Largest single or total quoted waiting time before an attempt is abandoned    | `1.5 * E`               | [Scheduling][r-schedule]      |
+| `RegRefillInterval`   | Interval between registration-table refills from the node table               | `60 sec`                | [Scheduling][r-schedule]      |
 | `SearchTableDepth`    | Number of search-table buckets                                                | `18`                    | [Values][r-values]            |
 | `SearchSubnetLimit`   | Distinct registrars queried per `/24` in a lookup, each counted for `E`       | `10`                    | [Values][r-values]            |
 | `SearchYieldFloor`    | Yield threshold for staying at the responding bucket instead of moving closer | `8`                     | [Adaptive search][r-adaptive] |
