@@ -950,8 +950,8 @@ state of one bucket to 30 registrars.
 Some values are local to one node and do not affect other nodes, so the specification leaves
 them to the implementation. Go-ethereum sends registrations through 4 concurrent senders per
 service, so that a ticket retry rarely waits for a timeout to a dead registrar to finish. It
-re-reads its node table at most every 2 s when it has no candidates, which keeps the
-registration loop from spinning when the table is nearly empty. `OverloadedTTL` is `E` because the registrar's cache has then turned over.
+re-reads its node table at most every 2 s when its registration table is empty, which keeps
+the registration loop from spinning when the table is nearly empty. `OverloadedTTL` is `E` because the registrar's cache has then turned over.
 `RegAttemptBudget` is `1.5 * E`: the extra half lifetime keeps a quote close to `E` from ending
 the attempt.
 
