@@ -1102,11 +1102,11 @@ raised t90 from 348 s to 1,006 s and lowered recall from 100 % to 97.9 %.
 
 - Seoung Kyun Kim, Zane Ma, Siddharth Murali, Joshua Mason, Andrew Miller, Michael Bailey.
   *Measuring Ethereum Network Peers*. 2018.\
-  <https://faculty.cc.gatech.edu/~mbailey/publications/imc18_ethereum.pdf>
+  <https://doi.org/10.1145/3278532.3278542>
 
 - Yuval Marcus, Ethan Heilman, Sharon Goldberg.
   *Low-Resource Eclipse Attacks on Ethereum’s Peer-to-Peer Network.* 2018.\
-  <https://eprint.iacr.org/2018/236.pdf>
+  <https://eprint.iacr.org/2018/236>
 
 - Michał Król, Onur Ascigil, Sergi Rene, Alberto Sonnino, Matthieu Pigaglio, Ramin Sadre, Felix Lange, and Etienne Rivière.
   *DISC-NG: Robust Service Discovery in the Ethereum Global Network.* 2024 IEEE 9th European Symposium on Security and Privacy (EuroS&P), pp. 193–215. IEEE, 2024.\

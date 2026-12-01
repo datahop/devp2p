@@ -1021,6 +1021,12 @@ invalid and need not be answered. A node does not decode a [TOPICNODES] holding 
 `MaxTopicNodes = 16` ENRs.
 
 [DISC-NG paper]: https://doi.org/10.1109/EuroSP60621.2024.00019
+[EIP-778]: ../enr.md
+[identity scheme]: ../enr.md#record-structure
+[handshake message packet]: ./discv5-wire.md#handshake-message-packet-flag--2
+[WHOAREYOU packet]: ./discv5-wire.md#whoareyou-packet-flag--1
+[PING]: ./discv5-wire.md#ping-request-0x01
+[PONG]: ./discv5-wire.md#pong-response-0x02
 [RFC 5869]: https://www.rfc-editor.org/rfc/rfc5869
 [FINDNODE]: ./discv5-wire.md#findnode-request-0x03
 [REGTOPIC]: ./discv5-wire.md#regtopic-request-0x07
@@ -1035,6 +1041,5 @@ invalid and need not be answered. A node does not decode a [TOPICNODES] holding 
 [r-security]: ./discv5-rationale.md#topdisc-security-considerations
 [r-adaptive]: ./discv5-rationale.md#why-use-adaptive-search
 [r-schedule]: ./discv5-rationale.md#why-schedule-registrations-per-bucket
-[r-passes]: ./discv5-rationale.md#why-search-in-passes
 [r-filter]: ./discv5-rationale.md#why-filter-and-mix-lookup-results
 [r-values]: ./discv5-rationale.md#why-these-parameter-values
