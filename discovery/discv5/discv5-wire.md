@@ -223,7 +223,7 @@ SHOULD return at most one ENR of a node `n` that meets all of these conditions:
 
 - `logdistance(topic, n) = d`. The distance is measured from `topic`, not from the
   recipient's node ID as in FINDNODE.
-- The ENR advertises a supported `td` version.
+- The ENR advertises a supported `ng` version.
 - The node's endpoint address passes the [relay rule].
 
 When several nodes qualify for a distance, the recipient picks one at random. A distance

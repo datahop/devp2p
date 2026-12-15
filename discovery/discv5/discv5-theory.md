@@ -309,19 +309,19 @@ sent in answer to a request, and the **reply** to a request is all the response 
 answer it.
 
 A TopDisc-capable node first joins the network using Discovery v5 [FINDNODE] and populates its node table, then
-uses the TopDisc-capable nodes it finds there, identified by the `td` entry of their ENR, to fill
+uses the TopDisc-capable nodes it finds there, identified by the `ng` entry of their ENR, to fill
 its service tables. These nodes are found with unmodified Discovery v5 lookups, through any node.
 TopDisc requests are sent only to nodes
-with a supported `td`, so other nodes never receive them.
+with a supported `ng`, so other nodes never receive them.
 
 ## ENR Capability
 
-A node indicates support for service discovery messages by including the [td ENR entry] in its ENR.
+A node indicates support for service discovery messages by including the [ng ENR entry] in its ENR.
 
-    td = <version>
+    ng = <version>
 
-The value of `td` is an RLP-encoded unsigned integer in canonical form, not a list, identifying
-the supported TopDisc protocol version. Nodes whose ENR does not contain `td`, or whose `td` value
+The value of `ng` is an RLP-encoded unsigned integer in canonical form, not a list, identifying
+the supported TopDisc protocol version. Nodes whose ENR does not contain `ng`, or whose `ng` value
 is not supported by the local implementation, are not inserted into service tables and are not
 selected for registration or lookup requests.
 
@@ -339,7 +339,7 @@ service must use the same string. TopDisc treats `s` as an opaque value.
 
 ## Node Roles
 
-A node that advertises `td` capability in its ENR acts as a **registrar**, subject to local policy
+A node that advertises `ng` capability in its ENR acts as a **registrar**, subject to local policy
 and resource limits: it answers [REGTOPIC] and [TOPICQUERY] requests, admits advertisements into
 its **ad cache**, and returns them to discoverers. The wire specification also calls it the
 recipient of the request.
@@ -823,7 +823,7 @@ dropped when the discoverer selects its next target, which can leave no candidat
 Each complete reply, as defined in [Registrar Selection](#registrar-selection), records one
 advertisement-yield sample for the responding registrar's bucket: the number of advertisement
 records in the [TOPICNODES] responses after per-record validation, the `F_return` size limit and
-de-duplication by node ID within the response, and before the `td` capability check and the result
+de-duplication by node ID within the response, and before the `ng` capability check and the result
 filter. A complete reply with no advertisements contributes a sample of `0`.
 
 A partial response contributes a sample only if its count reaches `F` on its own: its count is a
@@ -876,7 +876,7 @@ The next pass starts at the first of these that applies:
 
 1. If the pass started at the closest bucket, would otherwise start the next pass there as well,
    and received no usable advertisement from any registrar, the farthest bucket, index `0`. A
-   usable advertisement is one that passed the validation and the `td` check of
+   usable advertisement is one that passed the validation and the `ng` check of
    [Result Delivery](#result-delivery).
 2. If the active bucket was queried during the pass, every query to it failed, and no yield sample
    placed it, the same bucket. Only one such retry pass is made: if the retry pass ends the same
@@ -904,7 +904,7 @@ endpoint address must pass the [relay rule](#auxiliary-enr-selection) and any co
 restrictions. An advertisement whose node ID was already returned by an earlier advertisement of the same query, in
 the same or another [TOPICNODES] packet, is dropped; this de-duplication is separate from that of
 the auxiliary ENRs. The discoverer then discards advertisements whose ENR does not advertise a
-supported `td` version, drops an advertisement of itself, and extracts the advertised ENRs.
+supported `ng` version, drops an advertisement of itself, and extracts the advertised ENRs.
 
 The caller may stop the lookup when it has collected enough distinct advertisers. That target is
 caller-side and has no protocol-wide default. A caller stopping before its target retains the valid
@@ -1042,7 +1042,7 @@ invalid and need not be answered. A node does not decode a [TOPICNODES] holding 
 [TOPICQUERY]: ./discv5-wire.md#topicquery-request-0x09
 [TOPICNODES]: ./discv5-wire.md#topicnodes-response-0x0a
 [NODES]: ./discv5-wire.md#nodes-response-0x04
-[td ENR entry]: ../enr-entries/td.md
+[ng ENR entry]: ../enr-entries/ng.md
 [r-answer]: ./discv5-rationale.md#why-answer-every-registration-request
 [r-wait]: ./discv5-rationale.md#why-change-the-waiting-time-function
 [r-aux]: ./discv5-rationale.md#why-return-auxiliary-enrs
