@@ -787,7 +787,7 @@ The discoverer keeps two sets of registrars across the passes of a lookup. Each 
 registrar for `AskedFailedTTL = E` from the time it was first added; adding it again does not
 extend that time.
 
-- The **asked set** holds registrars that answered a query. They are not unqueried candidates in
+- The **answered set** holds registrars that answered a query. They are not unqueried candidates in
   later passes.
 - The **failed set** holds registrars whose query failed. They are not inserted into the search
   table, from any source, until they leave the set.
@@ -804,13 +804,14 @@ A query has one of three outcomes:
 - It **fails** when the registrar is unreachable, or when the query ends early before any record
   that passes validation has arrived. A failed registrar is removed from the search table.
 
-A registrar in the asked set that is offered to the search table again, from the node table or as
+A registrar in the answered set that is offered to the search table again, from the node table or as
 an auxiliary ENR, becomes a spare. When no search bucket holds an unqueried candidate, the pass MAY
 re-ask one spare, at most one per pass. The recommended choice is the spare whose last query is the
 oldest. A registrar that answered or failed
 during the current pass is not asked again in that pass.
 
-The discoverer limits the distinct registrars it queries per `/24` prefix during a lookup to
+The discoverer limits the distinct registrars it queries per `/24` prefix during a lookup, the
+**subnet query limit**, to
 `SearchSubnetLimit = 10` node IDs, by endpoint address, with LAN addresses exempt. A registrar counts against its prefix from
 the time it is selected for a query, for `E` from that first query, also if the query fails. A
 registrar from a prefix that already counts `SearchSubnetLimit` other node IDs is not inserted into
@@ -955,7 +956,7 @@ An ENR learned through lookup is eligible for insertion into the search table on
 4. the node's endpoint address passes the [relay rule](#auxiliary-enr-selection) and any configured
    network restrictions;
 5. the node is not the discoverer itself or a duplicate candidate, has not answered or failed
-   a query in the current pass, and is not in the lookup's asked set (such a node becomes a
+   a query in the current pass, and is not in the lookup's answered set (such a node becomes a
    spare, see [Registrar Selection](#registrar-selection));
 6. the destination search bucket has space; and
 7. the bucket's per-`/24` limit is not exceeded.

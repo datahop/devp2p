@@ -578,7 +578,7 @@ A lookup has no natural end: the caller reads results for as long as it needs pe
 `SearchPassQueries` bounds a pass even when auxiliary ENRs keep refilling the active bucket.
 
 Registrar ad caches change on the time scale of `E`, and asking the same registrar again sooner
-mostly returns advertisements the discoverer already has, so the asked set keeps answered
+mostly returns advertisements the discoverer already has, so the answered set keeps these
 registrars out of later passes for `E`. One spare re-ask per pass, of the registrar asked
 longest ago, keeps a lookup going when every known registrar has been asked. The failed set
 keeps a dead node from being picked in every pass. A bucket whose queries all failed gets one
